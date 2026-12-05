@@ -8,6 +8,16 @@ Portolan is a native, local-only macOS app (window + menu bar) that keeps **list
 
 ---
 
+## Download
+
+**[Download Portolan.dmg (macOS 14+, Universal)](https://github.com/niteeshy/portolan/releases/latest/download/Portolan.dmg)**
+
+Open `Portolan.dmg` and drag **Portolan** into **Applications**.
+
+> If macOS shows an unnotarized-developer warning on first launch, right-click **Portolan.app** in Applications and choose **Open** (or allow it under **System Settings → Privacy & Security → Open Anyway**). You can also build directly from source below.
+
+---
+
 ## Why Use Portolan
 
 - **Catch accidental `0.0.0.0` / LAN exposure:** Generated configs and dev flags (`--host`, `host="0.0.0.0"`, `::`, `*`) frequently expose local servers beyond `127.0.0.1`. Portolan marks non-loopback listeners as `network` and flags them with *"Open to your network"*.
