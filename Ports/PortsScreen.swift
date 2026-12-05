@@ -10,24 +10,41 @@ enum RaycastPalette {
     static let critical = Color(red: 1, green: 0.39, blue: 0.39)
 }
 
+private struct StopTarget {
+    let pid: Int32
+    let title: String
+    let isFeatureInterference: Bool
+}
+
 struct PortsScreen: View {
     @Bindable var model: AppModel
     @Environment(\.openWindow) private var openWindow
     @State private var keyMonitor: Any?
     @State private var confirmStop = false
     @State private var confirmForce = false
+    @State private var pendingTarget: StopTarget?
 
     var body: some View {
         VStack(spacing: 0) {
             searchBar
             Rectangle().fill(RaycastPalette.hairline).frame(height: 1)
-            if let error = model.error, !model.ports.isEmpty {
-                Text(error)
-                    .font(.system(size: 12))
-                    .foregroundStyle(RaycastPalette.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+            if let error = model.error, !showsEmptyScanError {
+                HStack(spacing: 8) {
+                    Text(error)
+                        .font(.system(size: 12))
+                        .foregroundStyle(RaycastPalette.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button(action: model.dismissError) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(RaycastPalette.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Dismiss error")
+                    .accessibilityLabel("Dismiss error")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
                 Rectangle().fill(RaycastPalette.hairline).frame(height: 1)
             }
             content
@@ -52,46 +69,62 @@ struct PortsScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refresh()
         }
-        .alert(stopTitle, isPresented: $confirmStop) {
-            Button("Stop", role: .destructive) { performStop(force: false) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(stopExplanation)
+        .alert(stopTitle, isPresented: $confirmStop, presenting: pendingTarget) { target in
+            Button("Stop", role: .destructive) {
+                model.stop(pid: target.pid, name: target.title, force: false)
+                pendingTarget = nil
+            }
+            Button("Cancel", role: .cancel) {
+                pendingTarget = nil
+            }
+        } message: { target in
+            Text(stopExplanation(for: target))
         }
-        .alert(forceTitle, isPresented: $confirmForce) {
-            Button("Force quit", role: .destructive) { performStop(force: true) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Ends the process immediately. Unsaved work in that process is lost.")
+        .alert(forceTitle, isPresented: $confirmForce, presenting: pendingTarget) { target in
+            Button("Force quit", role: .destructive) {
+                model.stop(pid: target.pid, name: target.title, force: true)
+                pendingTarget = nil
+            }
+            Button("Cancel", role: .cancel) {
+                pendingTarget = nil
+            }
+        } message: { target in
+            Text("Ends process \(target.pid) immediately. Unsaved work in that process is lost.")
         }
     }
 
+    private var showsEmptyScanError: Bool {
+        model.actionError == nil
+            && model.scanError != nil
+            && model.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && model.ports.isEmpty
+            && model.tasks.isEmpty
+    }
+
     private var stopTitle: String {
-        if let port = model.selectedPort { return "Stop \(port.title)?" }
-        if let task = model.selectedTask { return "Stop \(task.title)?" }
+        if let target = pendingTarget { return "Stop \(target.title)?" }
         return "Stop this process?"
     }
 
     private var forceTitle: String {
-        if let port = model.selectedPort { return "Force quit \(port.title)?" }
-        if let task = model.selectedTask { return "Force quit \(task.title)?" }
+        if let target = pendingTarget { return "Force quit \(target.title)?" }
         return "Force quit this process?"
     }
 
-    private var stopExplanation: String {
-        let pid = model.selectedPort?.pid ?? model.selectedTask?.pid ?? 0
-        var message = "Sends terminate to process \(pid). It can ignore the request."
-        if model.selectedPort?.interference?.kind == .feature {
+    private func stopExplanation(for target: StopTarget) -> String {
+        var message = "Sends terminate to process \(target.pid). It can ignore the request."
+        if target.isFeatureInterference {
             message += " Stopping it can let that macOS feature work again."
         }
         return message
     }
 
-    private func performStop(force: Bool) {
-        if let port = model.selectedPort {
-            model.stop(pid: port.pid, name: port.title, force: force)
-        } else if let task = model.selectedTask {
-            model.stop(pid: task.pid, name: task.title, force: force)
+    private func requestStop(pid: Int32, title: String, isFeatureInterference: Bool) {
+        pendingTarget = StopTarget(pid: pid, title: title, isFeatureInterference: isFeatureInterference)
+        if model.pendingStop.contains(pid) {
+            confirmForce = true
+        } else {
+            confirmStop = true
         }
     }
 
@@ -115,7 +148,9 @@ struct PortsScreen: View {
                     .tint(.white)
             }
             scopeToggle
-            Button(action: model.refresh) {
+            Button {
+                model.refresh(userInitiated: true)
+            } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(RaycastPalette.secondary)
@@ -183,35 +218,43 @@ struct PortsScreen: View {
     private var results: some View {
         let ports = model.filteredPorts()
         let tasks = model.filteredTasks()
-        return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 2) {
-                if !ports.isEmpty {
+        return ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    if !ports.isEmpty {
+                        if !tasks.isEmpty {
+                            sectionLabel("Listening")
+                        }
+                        ForEach(ports) { port in
+                            Button {
+                                model.selection = port.id
+                            } label: {
+                                PortRow(port: port, selected: model.selection == port.id)
+                            }
+                            .buttonStyle(.plain)
+                            .id(port.id)
+                        }
+                    }
                     if !tasks.isEmpty {
-                        sectionLabel("Listening")
-                    }
-                    ForEach(ports) { port in
-                        Button {
-                            model.selection = port.id
-                        } label: {
-                            PortRow(port: port, selected: model.selection == port.id)
+                        sectionLabel("In a terminal")
+                        ForEach(tasks) { task in
+                            Button {
+                                model.selection = task.id
+                            } label: {
+                                TaskRow(task: task, selected: model.selection == task.id)
+                            }
+                            .buttonStyle(.plain)
+                            .id(task.id)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
-                if !tasks.isEmpty {
-                    sectionLabel("In a terminal")
-                    ForEach(tasks) { task in
-                        Button {
-                            model.selection = task.id
-                        } label: {
-                            TaskRow(task: task, selected: model.selection == task.id)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 8)
+            .onChange(of: model.selection) { _, selectedID in
+                guard let selectedID else { return }
+                proxy.scrollTo(selectedID)
+            }
         }
     }
 
@@ -250,11 +293,11 @@ struct PortsScreen: View {
                 Text("Looking up listeners")
             } else if !query.isEmpty {
                 Text("No matches for “\(query)”")
-            } else if let error = model.error, model.ports.isEmpty {
+            } else if let error = model.scanError, model.ports.isEmpty, model.tasks.isEmpty {
                 Text("Couldn’t list ports")
                     .foregroundStyle(.white)
                 Text(error)
-                Button("Refresh", action: model.refresh)
+                Button("Refresh") { model.refresh(userInitiated: true) }
                     .buttonStyle(.plain)
                     .foregroundStyle(.white)
             } else if !model.showSystem && model.ports.contains(where: \.isSystem) {
@@ -297,11 +340,11 @@ struct PortsScreen: View {
                 }
                 if !port.isSystem {
                     RaycastAction(symbols: ["command", "delete.left"], title: model.pendingStop.contains(port.pid) ? "Force quit" : "Stop") {
-                        if model.pendingStop.contains(port.pid) {
-                            confirmForce = true
-                        } else {
-                            confirmStop = true
-                        }
+                        requestStop(
+                            pid: port.pid,
+                            title: port.title,
+                            isFeatureInterference: port.interference?.kind == .feature
+                        )
                     }
                     .keyboardShortcut(.delete, modifiers: .command)
                 }
@@ -316,12 +359,9 @@ struct PortsScreen: View {
                     }
                 }
                 RaycastAction(symbols: ["command", "delete.left"], title: model.pendingStop.contains(task.pid) ? "Force quit" : "Stop") {
-                    if model.pendingStop.contains(task.pid) {
-                        confirmForce = true
-                    } else {
-                        confirmStop = true
-                    }
+                    requestStop(pid: task.pid, title: task.title, isFeatureInterference: false)
                 }
+                .keyboardShortcut(.delete, modifiers: .command)
             }
             Spacer(minLength: 12)
             Text(model.summary)
@@ -336,6 +376,16 @@ struct PortsScreen: View {
     private func installKeyMonitor() {
         guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard !confirmStop,
+                  !confirmForce,
+                  NSApp.modalWindow == nil,
+                  let window = event.window,
+                  window.isKeyWindow,
+                  window.attachedSheet == nil,
+                  window.title == "Portolan",
+                  event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty else {
+                return event
+            }
             switch event.keyCode {
             case 125:
                 model.moveSelection(by: 1)
@@ -523,8 +573,6 @@ struct TaskRow: View {
 struct PortDetail: View {
     let port: PortRecord
     var model: AppModel
-    @State private var confirmStop = false
-    @State private var confirmForce = false
 
     var body: some View {
         ScrollView {
@@ -611,30 +659,6 @@ struct PortDetail: View {
             .padding(22)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .alert("Stop \(port.title)?", isPresented: $confirmStop) {
-            Button("Stop", role: .destructive) {
-                model.stop(pid: port.pid, name: port.title, force: false)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(stopMessage)
-        }
-        .alert("Force quit \(port.title)?", isPresented: $confirmForce) {
-            Button("Force quit", role: .destructive) {
-                model.stop(pid: port.pid, name: port.title, force: true)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Ends process \(port.pid) immediately. Unsaved work in that process is lost.")
-        }
-    }
-
-    private var stopMessage: String {
-        var message = "Sends terminate to process \(port.pid). It can ignore the request."
-        if port.interference?.kind == .feature {
-            message += " Stopping it can let that macOS feature work again."
-        }
-        return message
     }
 
     private func meta(_ label: String, _ value: String) -> some View {

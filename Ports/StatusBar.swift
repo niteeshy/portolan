@@ -5,6 +5,7 @@ final class StatusController: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     private weak var model: AppModel?
     private var flashed = false
+    private var flashWorkItem: DispatchWorkItem?
 
     func install(model: AppModel) {
         guard self.model == nil else { return }
@@ -28,12 +29,15 @@ final class StatusController: NSObject, NSMenuDelegate {
     }
 
     func flashCopied() {
+        flashWorkItem?.cancel()
         flashed = true
         item.button?.title = " Copied"
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+        let work = DispatchWorkItem { [weak self] in
             self?.flashed = false
             self?.updateCount()
         }
+        flashWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: work)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -122,7 +126,7 @@ final class StatusController: NSObject, NSMenuDelegate {
 
     @objc private func refresh(_ sender: Any?) {
         MainActor.assumeIsolated {
-            model?.refresh()
+            model?.refresh(userInitiated: true)
         }
     }
 

@@ -8,9 +8,22 @@ Requires macOS 14.
 
 ## Build
 
+```sh
+xcodegen generate
+xcodebuild -scheme Portolan -destination 'platform=macOS' -configuration Release CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO build
 ```
+
+If you have a Developer ID Application certificate configured for the project team:
+
+```sh
 xcodegen generate
 xcodebuild -scheme Portolan -destination 'platform=macOS' -configuration Release build
 ```
 
-The app is `Portolan.app`.
+## Test
+
+```sh
+xcodebuild test -scheme Portolan -destination 'platform=macOS'
+```
+
+The built app is `Portolan.app`.

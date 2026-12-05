@@ -111,13 +111,13 @@ enum Scanner {
         return ScanResult(ports: ports, tasks: tasks, error: nil)
     }
 
-    private struct Brief {
+    struct Brief {
         var ppid: Int32
         var tty: String
         var uid: uid_t
     }
 
-    private struct RawListen {
+    struct RawListen {
         var pid: Int32
         var command: String
         var uid: uid_t
@@ -141,7 +141,7 @@ enum Scanner {
         return table
     }
 
-    private static func parseLsof(_ text: String) -> [RawListen] {
+    static func parseLsof(_ text: String) -> [RawListen] {
         struct Acc {
             var pid: Int32 = 0
             var command = ""
@@ -197,7 +197,7 @@ enum Scanner {
         return sockets
     }
 
-    private static func parseAddress(_ name: String) -> (host: String, port: Int)? {
+    static func parseAddress(_ name: String) -> (host: String, port: Int)? {
         var raw = name
         if let range = raw.range(of: " (") {
             raw = String(raw[..<range.lowerBound])
@@ -216,7 +216,7 @@ enum Scanner {
         return (host, port)
     }
 
-    private static func scope(for host: String) -> BindScope {
+    static func scope(for host: String) -> BindScope {
         switch host {
         case "*", "0.0.0.0", "::", "[::]":
             return .any
@@ -250,8 +250,10 @@ enum Scanner {
             let executable = executablePath(sample.pid)
             let shown = present(processName: sample.command, args: args, cwd: cwd)
             let ppid = parentPID(sample.pid, briefs: briefs)
-            let orphaned = ppid <= 1
-            let parent = orphaned ? nil : processName(ppid)
+            let system = isSystem(path: executable, name: sample.command)
+            let isAppBundle = executable.contains(".app/")
+            let orphaned = ppid <= 1 && !isAppBundle && !system
+            let parent = ppid <= 1 ? nil : processName(ppid)
             return PortRecord(
                 id: "\(key.pid)-\(key.proto)-\(key.port)-\(key.scope.rawValue)",
                 pid: key.pid,
@@ -267,7 +269,7 @@ enum Scanner {
                 ),
                 interference: MacInterferenceCatalog.describe(
                     port: key.port,
-                    isSystem: isSystem(path: executable, name: sample.command),
+                    isSystem: system,
                     scope: key.scope
                 ),
                 cwd: cwd,
@@ -278,7 +280,7 @@ enum Scanner {
                 host: host,
                 port: key.port,
                 scope: key.scope,
-                isSystem: isSystem(path: executable, name: sample.command)
+                isSystem: system
             )
         }
     }
@@ -295,17 +297,18 @@ enum Scanner {
         }
     }
 
-    private static func makeTasks(briefs: [Int32: Brief], excluding: Set<Int32>) -> [TerminalTask] {
+    static func makeTasks(briefs: [Int32: Brief], excluding: Set<Int32>) -> [TerminalTask] {
         var tasks: [TerminalTask] = []
         let selfPID = Int32(getpid())
         for (pid, brief) in briefs where pid != selfPID && !excluding.contains(pid) && isTerminal(brief.tty) {
             let args = arguments(pid)
             let name = processName(pid)
+            let exe = URL(fileURLWithPath: args.first ?? name).lastPathComponent.lowercased()
             let command = commandLine(from: args, fallback: name)
             if isIdleShell(args: args, name: name) || isAgentWrapper(command) || isAgentWrapper(args.joined(separator: " ")) {
                 continue
             }
-            if name == "lsof" || name == "ps" || name == "Ports" || name == "Portolan" { continue }
+            if name == "login" || exe == "login" || name == "lsof" || name == "ps" || name == "Ports" || name == "Portolan" { continue }
             let cwd = workingDirectory(pid)
             let shown = present(processName: name.isEmpty ? command : name, args: args, cwd: cwd)
             let ppid = brief.ppid
@@ -320,9 +323,20 @@ enum Scanner {
                 user: userName(brief.uid),
                 parentName: ppid > 1 ? processName(ppid) : nil
             ))
-            if tasks.count == 40 { break }
         }
-        return tasks
+        return sortAndCapTasks(tasks)
+    }
+
+    static func sortAndCapTasks(_ tasks: [TerminalTask], limit: Int = 40) -> [TerminalTask] {
+        let sorted = tasks.sorted { lhs, rhs in
+            let order = lhs.title.localizedStandardCompare(rhs.title)
+            if order != .orderedSame { return order == .orderedAscending }
+            return lhs.pid < rhs.pid
+        }
+        if sorted.count > limit {
+            return Array(sorted.prefix(limit))
+        }
+        return sorted
     }
 
     private static func isTerminal(_ tty: String) -> Bool {
@@ -331,21 +345,21 @@ enum Scanner {
 
     private static let shells: Set<String> = ["zsh", "bash", "fish", "sh", "dash", "nu", "pwsh", "csh", "tcsh"]
 
-    private static func isIdleShell(args: [String], name: String) -> Bool {
+    static func isIdleShell(args: [String], name: String) -> Bool {
         let exe = URL(fileURLWithPath: args.first ?? name).lastPathComponent.lowercased()
         let base = exe.hasPrefix("-") ? String(exe.dropFirst()) : exe
         guard shells.contains(base) || shells.contains(name.lowercased()) else { return false }
         return !args.dropFirst().contains(where: { !$0.hasPrefix("-") })
     }
 
-    private static func isAgentWrapper(_ command: String) -> Bool {
+    static func isAgentWrapper(_ command: String) -> Bool {
         command.contains("dump_zsh_state")
             || command.contains("__cursor_command")
             || command.contains("CURSOR_SANDBOX")
             || command.contains("__CURSOR_ZSH_STATE")
     }
 
-    private static func present(processName: String, args: [String], cwd: String?) -> (title: String, subtitle: String, command: String) {
+    static func present(processName: String, args: [String], cwd: String?) -> (title: String, subtitle: String, command: String) {
         if args.contains(where: { $0.hasPrefix("--type=") || $0.hasPrefix("--enable-features=") }) {
             let place = cwd.map(shortenPath) ?? processName
             return (processName, place, processName)
@@ -397,7 +411,7 @@ enum Scanner {
         return (title, subtitle, command)
     }
 
-    private static func commandLine(from args: [String], fallback: String) -> String {
+    static func commandLine(from args: [String], fallback: String) -> String {
         guard !args.isEmpty else { return fallback }
         if args.contains(where: { $0.hasPrefix("--type=") || $0.hasPrefix("--enable-features=") }) {
             return URL(fileURLWithPath: args[0]).lastPathComponent
@@ -426,7 +440,7 @@ enum Scanner {
         return decodeCString(info.pbi_comm)
     }
 
-    private static func isSystem(path: String, name: String) -> Bool {
+    static func isSystem(path: String, name: String) -> Bool {
         let prefixes = [
             "/System/",
             "/usr/libexec/",
@@ -449,12 +463,33 @@ enum Scanner {
         "universalaccessd", "nsurlstoraged", "syspolicyd", "securityd", "CommCenter"
     ]
 
+    private static let userNamesLock = NSLock()
     private static var userNames: [uid_t: String] = [:]
 
     private static func userName(_ uid: uid_t) -> String {
-        if let known = userNames[uid] { return known }
-        let name = getpwuid(uid).map { String(cString: $0.pointee.pw_name) } ?? String(uid)
+        userNamesLock.lock()
+        if let known = userNames[uid] {
+            userNamesLock.unlock()
+            return known
+        }
+        userNamesLock.unlock()
+
+        var pwd = passwd()
+        var result: UnsafeMutablePointer<passwd>?
+        let suggested = sysconf(_SC_GETPW_R_SIZE_MAX)
+        let bufSize = suggested > 0 ? suggested : 4096
+        var buffer = [CChar](repeating: 0, count: bufSize)
+        let status = getpwuid_r(uid, &pwd, &buffer, bufSize, &result)
+        let name: String
+        if status == 0, let result, let cName = result.pointee.pw_name {
+            name = String(cString: cName)
+        } else {
+            name = String(uid)
+        }
+
+        userNamesLock.lock()
         userNames[uid] = name
+        userNamesLock.unlock()
         return name
     }
 
@@ -525,14 +560,31 @@ enum Scanner {
     }
 }
 
-private enum Shell {
-    struct Output {
+enum Shell {
+    struct Output: Sendable {
         var text: String
         var status: Int32
         var error: String?
     }
 
-    static func run(_ launchPath: String, _ arguments: [String]) -> Output {
+    private final class DataBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = Data()
+
+        func set(_ data: Data) {
+            lock.lock()
+            value = data
+            lock.unlock()
+        }
+
+        func get() -> Data {
+            lock.lock()
+            defer { lock.unlock() }
+            return value
+        }
+    }
+
+    static func run(_ launchPath: String, _ arguments: [String], timeout: TimeInterval = 4) -> Output {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: launchPath)
         process.arguments = arguments
@@ -553,15 +605,29 @@ private enum Shell {
             return Output(text: "", status: -1, error: "Couldn’t run \(URL(fileURLWithPath: launchPath).lastPathComponent). \(error.localizedDescription)")
         }
 
-        if group.wait(timeout: .now() + 4) == .timedOut {
+        let outBox = DataBox()
+        let readQueue = DispatchQueue.global(qos: .userInitiated)
+        group.enter()
+        readQueue.async {
+            outBox.set(stdout.fileHandleForReading.readDataToEndOfFile())
+            group.leave()
+        }
+        group.enter()
+        readQueue.async {
+            _ = stderr.fileHandleForReading.readDataToEndOfFile()
+            group.leave()
+        }
+
+        if group.wait(timeout: .now() + timeout) == .timedOut {
             process.terminate()
-            group.wait()
+            if group.wait(timeout: .now() + 0.5) == .timedOut {
+                kill(process.processIdentifier, SIGKILL)
+                _ = group.wait(timeout: .now() + 0.5)
+            }
             return Output(text: "", status: -1, error: "Looking up listeners took too long. Refresh to try again.")
         }
 
-        let data = stdout.fileHandleForReading.readDataToEndOfFile()
-        _ = stderr.fileHandleForReading.readDataToEndOfFile()
-        let text = String(data: data, encoding: .utf8) ?? ""
+        let text = String(data: outBox.get(), encoding: .utf8) ?? ""
         return Output(text: text, status: process.terminationStatus, error: nil)
     }
 }

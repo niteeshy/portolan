@@ -149,7 +149,7 @@ enum PortUseCatalog {
             )
         }
 
-        if process.contains("agent-server") || blob.contains("/dia.app/") {
+        if blob.contains("/dia.app/") || (process.contains("agent-server") && blob.contains("dia")) {
             return PortUse(
                 label: "Dia’s local agent",
                 detail: "The Dia browser uses this to talk to its agent on this Mac."

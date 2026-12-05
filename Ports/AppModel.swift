@@ -11,16 +11,20 @@ final class AppModel {
     var selection: String?
     var query = ""
     var showSystem = false
-    var error: String?
+    var scanError: String?
+    var actionError: String?
     var notice: String?
     var hasLoaded = false
     var pendingStop: Set<Int32> = []
+
+    var error: String? { actionError ?? scanError }
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var scanAgain = false
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
+    @ObservationIgnored private var actionErrorPID: Int32?
     @ObservationIgnored let status = StatusController()
 
     private init() {}
@@ -37,7 +41,11 @@ final class AppModel {
         }
     }
 
-    func refresh() {
+    func refresh(userInitiated: Bool = false) {
+        if userInitiated {
+            actionError = nil
+            actionErrorPID = nil
+        }
         if scanTask != nil {
             scanAgain = true
             return
@@ -53,6 +61,12 @@ final class AppModel {
                 refresh()
             }
         }
+    }
+
+    func dismissError() {
+        actionError = nil
+        actionErrorPID = nil
+        scanError = nil
     }
 
     func filteredPorts() -> [PortRecord] {
@@ -152,9 +166,17 @@ final class AppModel {
     }
 
     func stop(pid: Int32, name: String, force: Bool) {
+        actionError = nil
+        actionErrorPID = nil
         let signal = force ? SIGKILL : SIGTERM
         if kill(pid, signal) != 0 {
-            error = "Couldn’t stop \(name). \(String(cString: strerror(errno))) Refresh and try again."
+            let code = errno
+            let reason = String(cString: strerror(code))
+            let punctuated = reason.hasSuffix(".") || reason.hasSuffix("!") || reason.hasSuffix("?")
+                ? reason
+                : "\(reason)."
+            actionError = "Couldn’t stop \(name). \(punctuated) Refresh and try again."
+            actionErrorPID = pid
             return
         }
         if force {
@@ -169,9 +191,9 @@ final class AppModel {
         }
     }
 
-    private func apply(_ result: ScanResult) {
+    func apply(_ result: ScanResult) {
         if let failure = result.error {
-            error = failure
+            scanError = failure
             hasLoaded = true
             status.updateCount()
             return
@@ -182,10 +204,14 @@ final class AppModel {
         }
         if nextPorts != ports { ports = nextPorts }
         if nextTasks != tasks { tasks = nextTasks }
-        error = nil
+        scanError = nil
         hasLoaded = true
         let live = Set(nextPorts.map(\.pid)).union(nextTasks.map(\.pid))
         pendingStop = pendingStop.filter { live.contains($0) }
+        if let failedPID = actionErrorPID, !live.contains(failedPID) {
+            actionError = nil
+            actionErrorPID = nil
+        }
         reconcileSelection()
         status.updateCount()
     }
