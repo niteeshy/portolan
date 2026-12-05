@@ -31,7 +31,7 @@ targets:
     type: application
     platform: macOS
     sources:
-      - path: Ports
+      - path: Portolan
         excludes:
           - Info.plist
     settings:
@@ -39,7 +39,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.niteesh.portolan
         PRODUCT_NAME: Portolan
         GENERATE_INFOPLIST_FILE: "YES"
-        INFOPLIST_FILE: Ports/Info.plist
+        INFOPLIST_FILE: Portolan/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Portolan
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_LSMinimumSystemVersion: "14.0"
@@ -63,7 +63,7 @@ targets:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: PortsTests
+      - path: PortolanTests
     dependencies:
       - target: Portolan
     settings:
