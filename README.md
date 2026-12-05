@@ -1,6 +1,6 @@
 # Portolan
 
-**Know what your coding sessions left running on your Mac — and whether any of it is open to your network.**
+**Know what your coding sessions left running on your Mac and whether any of it is open to your network.**
 
 When you build fast with AI coding tools and terminal agents, it is easy to lose track of what is still running behind the scenes: a dev server orphaned when a tab closed, an LLM or preview endpoint accidentally bound to `0.0.0.0` on public Wi-Fi, or a background process holding a port macOS needs for AirPlay or Screen Sharing.
 
