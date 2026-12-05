@@ -1,0 +1,354 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07F2FC74885B956A176EFB31 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B7C134D3DAFCD4829D3B60 /* Scanner.swift */; };
+		6691F6D4558E46FEF22E9844 /* StatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F4ABCB385723CED78BB695C /* StatusBar.swift */; };
+		92C5DBD1B9D2D47C239AB417 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 668A8F1BF6690FE4A99BAFA9 /* Assets.xcassets */; };
+		9DE74A403A96FC60C9A3C530 /* PortsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B144AD740C85A33B8EA127 /* PortsScreen.swift */; };
+		C5F48E4F9F60618F049665F2 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C31766625A699835DF0316 /* AppModel.swift */; };
+		DD6F62BCA57ABC8F2B94628F /* PortUse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CBBE5CF106E0F22E1AA2370 /* PortUse.swift */; };
+		DE091828A88B8DCC5BE9C3FA /* PortsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC56CB6AA3FEDF3906A13F55 /* PortsApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		03B7C134D3DAFCD4829D3B60 /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		20C31766625A699835DF0316 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		4F4ABCB385723CED78BB695C /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
+		5CBBE5CF106E0F22E1AA2370 /* PortUse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortUse.swift; sourceTree = "<group>"; };
+		668A8F1BF6690FE4A99BAFA9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		79C051AEA3CF64E9055CB17F /* Portolan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Portolan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC56CB6AA3FEDF3906A13F55 /* PortsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortsApp.swift; sourceTree = "<group>"; };
+		C1B144AD740C85A33B8EA127 /* PortsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortsScreen.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		6508638DDD03F86FB5B3780A /* Ports */ = {
+			isa = PBXGroup;
+			children = (
+				20C31766625A699835DF0316 /* AppModel.swift */,
+				668A8F1BF6690FE4A99BAFA9 /* Assets.xcassets */,
+				AC56CB6AA3FEDF3906A13F55 /* PortsApp.swift */,
+				C1B144AD740C85A33B8EA127 /* PortsScreen.swift */,
+				5CBBE5CF106E0F22E1AA2370 /* PortUse.swift */,
+				03B7C134D3DAFCD4829D3B60 /* Scanner.swift */,
+				4F4ABCB385723CED78BB695C /* StatusBar.swift */,
+			);
+			path = Ports;
+			sourceTree = "<group>";
+		};
+		8DAF37A93E299A4F56136A75 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				79C051AEA3CF64E9055CB17F /* Portolan.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C0A1C572AA390E888F504A66 = {
+			isa = PBXGroup;
+			children = (
+				6508638DDD03F86FB5B3780A /* Ports */,
+				8DAF37A93E299A4F56136A75 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		46570637B793C4B91F9EC07C /* Portolan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 22A7D4DB7758FC1FC8B518C4 /* Build configuration list for PBXNativeTarget "Portolan" */;
+			buildPhases = (
+				D44843AEAE455EC71D4C1762 /* Sources */,
+				530E660FAF7591BCE993F209 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Portolan;
+			packageProductDependencies = (
+			);
+			productName = Portolan;
+			productReference = 79C051AEA3CF64E9055CB17F /* Portolan.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B2DC8AA594E2D2FD47089362 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					46570637B793C4B91F9EC07C = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = A2D14FC6BE4092A92F0A821C /* Build configuration list for PBXProject "Portolan" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C0A1C572AA390E888F504A66;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8DAF37A93E299A4F56136A75 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				46570637B793C4B91F9EC07C /* Portolan */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		530E660FAF7591BCE993F209 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92C5DBD1B9D2D47C239AB417 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D44843AEAE455EC71D4C1762 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5F48E4F9F60618F049665F2 /* AppModel.swift in Sources */,
+				DD6F62BCA57ABC8F2B94628F /* PortUse.swift in Sources */,
+				DE091828A88B8DCC5BE9C3FA /* PortsApp.swift in Sources */,
+				9DE74A403A96FC60C9A3C530 /* PortsScreen.swift in Sources */,
+				07F2FC74885B956A176EFB31 /* Scanner.swift in Sources */,
+				6691F6D4558E46FEF22E9844 /* StatusBar.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		04CA194CC7B5110B61BD0595 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Ports/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Portolan;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.niteesh.portolan;
+				PRODUCT_NAME = Portolan;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		2BF705FB51803E0BCE4A144F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		6DAD5F5FF88CB01FB32EB912 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Ports/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Portolan;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.niteesh.portolan;
+				PRODUCT_NAME = Portolan;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		BAE1E10BEF5FF285E0D753F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		22A7D4DB7758FC1FC8B518C4 /* Build configuration list for PBXNativeTarget "Portolan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6DAD5F5FF88CB01FB32EB912 /* Debug */,
+				04CA194CC7B5110B61BD0595 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A2D14FC6BE4092A92F0A821C /* Build configuration list for PBXProject "Portolan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BAE1E10BEF5FF285E0D753F3 /* Debug */,
+				2BF705FB51803E0BCE4A144F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B2DC8AA594E2D2FD47089362 /* Project object */;
+}
