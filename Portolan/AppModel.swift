@@ -257,13 +257,28 @@ enum WindowBridge {
     static var open: () -> Void = {}
 
     static func show() {
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        if let window = NSApp.windows.first(where: {
-            $0.styleMask.contains(.titled) && $0.level == .normal
-        }) {
+        if let window = mainWindow() {
             window.makeKeyAndOrderFront(nil)
+            AppModel.shared.refresh()
             return
         }
         open()
+    }
+
+    static func hideToMenuBar() {
+        let anyVisible = NSApp.windows.contains {
+            $0.styleMask.contains(.titled) && $0.level == .normal && $0.isVisible
+        }
+        if !anyVisible {
+            NSApp.setActivationPolicy(.accessory)
+        }
+    }
+
+    private static func mainWindow() -> NSWindow? {
+        NSApp.windows.first {
+            $0.styleMask.contains(.titled) && $0.level == .normal
+        }
     }
 }

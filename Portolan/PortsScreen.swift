@@ -52,6 +52,7 @@ struct PortsScreen: View {
             footer
         }
         .background(RaycastPalette.background)
+        .background(WindowCloseAccessor())
         .preferredColorScheme(.dark)
         .frame(minWidth: 680, minHeight: 460)
         .onAppear {
@@ -723,5 +724,65 @@ struct TaskDetail: View {
                 .foregroundStyle(.white)
                 .textSelection(.enabled)
         }
+    }
+}
+
+private struct WindowCloseAccessor: NSViewRepresentable {
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { [weak view] in
+            context.coordinator.attach(to: view?.window)
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async { [weak nsView] in
+            context.coordinator.attach(to: nsView?.window)
+        }
+    }
+
+    @MainActor
+    final class Coordinator {
+        let proxy = WindowCloseProxy()
+
+        func attach(to window: NSWindow?) {
+            guard let window else { return }
+            window.isReleasedWhenClosed = false
+            if window.delegate !== proxy {
+                proxy.upstream = window.delegate
+                window.delegate = proxy
+            }
+        }
+    }
+}
+
+@MainActor
+private final class WindowCloseProxy: NSObject, NSWindowDelegate {
+    nonisolated(unsafe) weak var upstream: (any NSWindowDelegate)?
+
+    nonisolated override func responds(to aSelector: Selector!) -> Bool {
+        if super.responds(to: aSelector) { return true }
+        return upstream?.responds(to: aSelector) ?? false
+    }
+
+    nonisolated override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if let upstream, upstream.responds(to: aSelector) {
+            return upstream
+        }
+        return super.forwardingTarget(for: aSelector)
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if AppDelegate.isTerminating {
+            return upstream?.windowShouldClose?(sender) ?? true
+        }
+        sender.orderOut(nil)
+        WindowBridge.hideToMenuBar()
+        return false
     }
 }

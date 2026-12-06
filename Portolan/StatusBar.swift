@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 
 final class StatusController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -89,6 +90,10 @@ final class StatusController: NSObject, NSMenuDelegate {
         let refresh = NSMenuItem(title: "Refresh", action: #selector(refresh(_:)), keyEquivalent: "r")
         refresh.target = self
         menu.addItem(refresh)
+        let login = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin(_:)), keyEquivalent: "")
+        login.target = self
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(login)
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit Portolan", action: #selector(quit(_:)), keyEquivalent: "q")
         quit.target = self
@@ -127,6 +132,21 @@ final class StatusController: NSObject, NSMenuDelegate {
     @objc private func refresh(_ sender: Any?) {
         MainActor.assumeIsolated {
             model?.refresh(userInitiated: true)
+        }
+    }
+
+    @objc private func toggleLaunchAtLogin(_ sender: Any?) {
+        do {
+            if SMAppService.mainApp.status == .enabled {
+                try SMAppService.mainApp.unregister()
+            } else {
+                try SMAppService.mainApp.register()
+            }
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Couldn’t update Launch at Login"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
         }
     }
 

@@ -214,6 +214,12 @@ final class PortolanTests: XCTestCase {
         XCTAssertNil(model.error)
     }
 
+    @MainActor
+    func testAppDelegateKeepsRunningInMenuBarWhenWindowCloses() {
+        let delegate = AppDelegate()
+        XCTAssertFalse(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApplication.shared))
+    }
+
     private func makePortRecord(host: String, port: Int, scope: BindScope, isSystem: Bool) -> PortRecord {
         PortRecord(
             id: "100-TCP-\(port)-\(scope.rawValue)",

@@ -24,7 +24,7 @@ Open `Portolan.dmg` and drag **Portolan** into **Applications**.
 - **Find forgotten and orphaned processes:** Surfaces detached CLI servers (`ppid <= 1`) and non-idle TTY commands left behind by agents or closed terminals, complete with full command lines, users, parent processes, and working directories.
 - **Flag macOS feature conflicts:** Warns when a non-system program holds ports reserved for AirPlay (`5000`, `7000`), Screen Sharing (`5900`), Remote Management (`3283`), file sharing (`137`–`139`, `445`, `548`), Bonjour (`5353`), DNS (`53`), printing (`631`), or Kerberos (`88`).
 - **Separate your tools from OS noise (`Mine` vs. `All`):** Hides macOS system services by default so anything unfamiliar stands out immediately, with a one-click toggle to inspect system listeners.
-- **Menu bar live counter:** Shows the count of your active ports and terminal tasks right in the menu bar. Clicking any item in the menu copies its address (or command for terminal tasks) to your clipboard.
+- **Background menu bar companion:** Closing the window (`⌘W`) keeps Portolan running quietly in the menu bar (hiding the Dock icon until you reopen it) with a live count of active ports and terminal tasks. Clicking any item in the menu copies its address (or command for terminal tasks) to your clipboard, and **Launch at Login** can be toggled right from the menu.
 - **Safe, confirmed stopping:** Stopping a process (`SIGTERM`) always asks first. If it ignores terminate, Portolan offers a second confirmed **Force quit** (`SIGKILL`). System services cannot be stopped from the UI.
 - **Strictly local:** All inspection runs on your Mac. Nothing is sent off the machine.
 
